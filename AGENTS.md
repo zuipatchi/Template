@@ -111,6 +111,7 @@ dotnet format Common.csproj --no-restore --include <file>
 - [docs/patterns.md](docs/patterns.md): よく触る実装パターン集（Presenter追加・DI登録・destroyCancellationToken・DOTween×UI Toolkit・ISceneReady・シーン追加手順）
 - [docs/effects.md](docs/effects.md): パーティクル・VFX 実装ノウハウ（UI Toolkit との共存・加算ブレンド・worldBound 変換・再生時間調整）
 - [docs/product.md](docs/product.md): プロダクトドキュメント（実装済み機能の一覧）
+- [docs/game-spec.md](docs/game-spec.md): 開発者向けゲーム仕様書（画面・操作・ルール。仕様の変更時に更新する）
 - [docs/game-backlog.md](docs/game-backlog.md): 作りたいゲームの仕様・アイデア（ユーザーがシーン見出しごとに箇条書きする。`$source-command-feature` が全項目、または指定シーン・キーワードの項目を順に扱う）
 - [docs/tech-backlog.md](docs/tech-backlog.md): 技術バックログ（チェック系スキルが見送った項目・Unity での確認待ち。作業の最初に読み、見送った項目を追記する）
 - [.agents/skills/shared/check-policy.md](.agents/skills/shared/check-policy.md): Codex のチェック系スキルが使う共通方針

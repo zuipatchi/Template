@@ -128,6 +128,7 @@ unity test . --mode PlayMode --output Logs/Codex/playmode.xml --timeout 900
 
 - `AGENTS.md`（主要ファイルの場所・規約・テストの注意点）、`docs/`、`README.md` を読み、変更で古くなった記述を直し、新しく追加したクラス・パターン・手順を追記する
 - `docs/product.md` の機能一覧に、追加した機能を載せる
+- `docs/game-spec.md` に、変更した画面・操作・ゲームルールを反映する
 - game-backlog.md の項目を実装した場合は、その項目を game-backlog.md から消す（product.md に移したことになる）。一部だけ実装した場合は、残りを項目に書き残す（「実装済み（未検証）」の書き足しも消す）
 - 今回の作業で見送った項目・未確認の項目を tech-backlog.md に追記し、解決した項目は消す（[shared/check-policy.md](../shared/check-policy.md)「6. 技術バックログ」）
 - 照合のしかたは [docs-checkスキル](../source-command-docs-check/SKILL.md) の観点 B と同じ（コードを読んで裏付けを取る。コード側の未実装は直さず報告に回す）
