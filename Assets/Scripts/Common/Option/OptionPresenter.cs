@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using Common.SoundManagement;
 using Common.Store;
+using Common.UI;
 using Cysharp.Threading.Tasks;
 using R3;
 using UnityEngine;
@@ -20,6 +21,8 @@ namespace Common.Option
         private VisualElement _optionIcon;
         private VisualElement _overlay;
         private VisualElement _host;
+        private bool _confirmingQuit;
+        private bool _exitPending;
         private readonly CompositeDisposable _disposables = new();
 
         [Inject]
@@ -34,6 +37,14 @@ namespace Common.Option
         private void Awake()
         {
             UIDocument uiDocument = GetComponent<UIDocument>();
+            if (GetComponent<SafeAreaLayout>() == null)
+            {
+                gameObject.AddComponent<SafeAreaLayout>();
+            }
+            if (GetComponent<UiHitTester>() == null)
+            {
+                gameObject.AddComponent<UiHitTester>();
+            }
             if (uiDocument == null)
             {
                 Debug.LogError("UIDocument が見つかりませんでした。");
@@ -90,7 +101,7 @@ namespace Common.Option
 
             TemplateContainer modal = _modalStore.Modal.Instantiate();
 
-            _modalPresenter = new OptionModalPresenter(_optionModel, OnClickClose, OnClickExit);
+            _modalPresenter = new OptionModalPresenter(_optionModel, OnClickClose, OnClickExit, OnConfirmQuit, OnCancelQuit);
             _modalPresenter.Setup(modal, _disposables);
 
             _host.Add(modal);
@@ -114,23 +125,33 @@ namespace Common.Option
         private void OpenModal()
         {
             // モーダルの準備が終わるまでは開かない（中身も閉じるボタンも無いオーバーレイが出てしまうため）
-            if (_modalPresenter == null)
+            if (_modalPresenter == null || _optionModel.ModalOpen.CurrentValue || _exitRouter.IsTransitioning)
             {
                 return;
             }
 
+            _confirmingQuit = false;
+            _exitPending = false;
+            _modalPresenter.ShowConfirmation(false, false);
             _modalPresenter.SetExit(_exitRouter.CurrentLabel, _exitRouter.IsExitAvailable);
             _overlay.style.display = DisplayStyle.Flex;
+            _optionModel.SetModalOpen(true);
             _uiSoundPlayer.PlayOpen();
         }
 
         private void CloseModal()
         {
+            _confirmingQuit = false;
             _overlay.style.display = DisplayStyle.None;
+            _optionModel.SetModalOpen(false);
         }
 
         private void OnClickClose()
         {
+            if (!_optionModel.ModalOpen.CurrentValue || _confirmingQuit || _exitPending)
+            {
+                return;
+            }
             _uiSoundPlayer.PlayClose();
             CloseModal();
             _optionModel.Save();
@@ -138,10 +159,37 @@ namespace Common.Option
 
         private void OnClickExit()
         {
+            if (!_optionModel.ModalOpen.CurrentValue || _confirmingQuit || _exitPending || _exitRouter.IsTransitioning || !_exitRouter.IsExitAvailable)
+            {
+                return;
+            }
             _uiSoundPlayer.PlayDecide();
-            CloseModal();
+            _confirmingQuit = true;
+            _modalPresenter.ShowConfirmation(true);
+        }
+
+        private void OnCancelQuit()
+        {
+            if (!_confirmingQuit || _exitPending)
+            {
+                return;
+            }
+            _confirmingQuit = false;
+            _uiSoundPlayer.PlayClose();
+            _modalPresenter.ShowConfirmation(false);
+        }
+
+        private void OnConfirmQuit()
+        {
+            if (!_confirmingQuit || _exitPending || _exitRouter.IsTransitioning)
+            {
+                return;
+            }
+            _exitPending = true;
+            _uiSoundPlayer.PlayDecide();
             _optionModel.Save();
             _exitRouter.Execute();
+            CloseModal();
         }
     }
 }

@@ -28,7 +28,7 @@ Title (アディティブ) → Home (アディティブ) → Main (アディテ�
 
 - `Common` シーンは起動時にロードされ、以降アンロードされない
 - 他シーンは `Common` の上にアディティブでロード・アンロードされる
-- シーン遷移は `SceneTransitioner.Transit(Scenes next)` を呼ぶだけでよい
+- シーン遷移は `SceneTransitioner.Transit(Scenes next)` を呼ぶ。同じシーンを再読み込みする場合は `reload: true` を指定できる。暗幕中の短い同期処理は `RunCoveredAsync` で囲める
 - 遷移時は `TransitionPresenter` が画面をフェードアウト→ロード→フェードインの演出を行う。暗幕が出ている間はクリックを遮るため、遷移中に別の遷移（オプションの「タイトルに戻る」など）は始められない
 - `Scenes` enum の値は Build Profiles のシーンリストの buildIndex と一致させる（`Common=0 / Title=1 / Home=2 / Main=3`）。シーンを追加・並べ替えるときは enum とシーンリストの両方を揃えること
 
@@ -190,12 +190,14 @@ Common の `Option/` は Presenter と `Option.uxml` / `Option.uss` を同じフ
 ### オプションモーダル
 
 - アイコンクリックで表示、Close ボタンで非表示
+- 開閉状態は `OptionModel.ModalOpen` のR3プロパティで購読できる。通知は時間を直接停止しないため、各シーンが必要に応じて時間・演出・入力を制御する
+- 退出は「本当にやめますか？」を表示し、「やめる」で遷移、「戻る」で設定画面へ戻る
 - 左側の退出ボタン（`ExitButton`）は現在シーンでラベルと遷移先が変わる。判定と遷移は `OptionExitRouter` が担い、`OptionPresenter` はモーダルの開閉と SE に専念する
   - Home: **「タイトルに戻る」** → Title シーンへ遷移
   - Main: **「ゲームをやめる」** → Home シーンへ遷移
   - Title: 戻る先が無いので退出ボタンを表示しない（`OptionExitRouter.IsExitAvailable`）
   - モーダルは Common で一度だけ生成して使い回すので、ラベルと表示の差し替えは開くたびに `OptionExitRouter.CurrentLabel` / `IsExitAvailable` を読んで `OptionModalPresenter.SetExit()` で行う
-- オーバーレイは Option.uss で初期状態を非表示にしてあり、モーダルと効果音（ModalStore / SoundStore）のロードが終わるまではアイコンを押しても開かない。どちらかのロードに失敗した場合はエラーログを出し、オーバーレイとアイコンを非表示にしてオプションを使えなくする（閉じられないオーバーレイを残さないため）
+- オーバーレイは Option.uss で初期状態を非表示にしてあり、モーダルと効果音（ModalStore / SoundStore）のロードが終わるまではアイコンを押しても開かない。どちらかのロードに失敗した場合はエラーログを出し、オーバーレイとアイコンを非表示にしてオプションを使えなくする（閉じられないオーバーレイを残さないため）。CommonはSafe Areaを適用し、UIヒット判定用の`UiHitTester`を提供する
 - オーバーレイがゲーム画面を暗幕（色と配置は [design-system.md](design-system.md)「オーバーレイ」を参照）。`picking-mode` は既定（`Position`）にして背後へのクリックを遮る（Title の全画面「PRESS START」などを暗幕越しに押させないため）
 - UIDocument の SortingOrder は `1000`（重ね順の一覧は [design-system.md](design-system.md)「UIDocument の設定」を参照）
 - モーダル内 UI バインド（スライダー・ボタン）は `OptionModalPresenter`（plain C# クラス）が担い、`OptionPresenter.SetupAsync(ct)` 内で `new` して使う（`ct` は Destroy で止まるトークンで、ロード待ちの間に破棄されたら何もしない）
@@ -230,4 +232,5 @@ Assets/AddressableAssets/
 
 - `SoundStore` / `ModalStore` はともに `AssetStoreBase` を継承し、ボイラープレート（`UniTask Loaded`・`Start()`・try-catch）を共有
 - `AssetStoreBase` は `IStartable` を実装し、`LoadAssetsCore()` をサブクラスに委譲する。サブクラスは `LoadAssetsCore()` とエラーログ用の `AssetCategory` を実装し、各アセットは `LoadAsync<T>(address)`（`Addressables.LoadAssetAsync<T>(...).ToUniTask()` のラッパー）でロードする
+- ロードしたハンドルはStoreが所有し、`Dispose` で解放する。シーン固有アセットには `SceneAssetStore` を使い、シーンLifetimeScopeの寿命に合わせて解放する
 - 起動時に Addressables ロードを行い、完了を `UniTask Loaded` プロパティで通知する。使う側は `await _store.Loaded` で待機してから使用する

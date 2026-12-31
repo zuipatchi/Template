@@ -1,6 +1,6 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="Modal.uss" />
-    <ui:VisualElement class="modal-card">
+    <ui:VisualElement name="OptionSettingsCard" class="modal-card">
         <ui:Label text="Option" class="modal-title"/>
         <ui:VisualElement class="divider"/>
         <ui:VisualElement class="option-row">
@@ -12,8 +12,16 @@
             <ui:Slider high-value="1" value="0.5" name="SESlider" class="option-slider"/>
         </ui:VisualElement>
         <ui:VisualElement class="modal-actions">
-            <ui:Button text="タイトルに戻る" name="ExitButton" class="btn-secondary modal-actions__exit" />
-            <ui:Button text="Close" name="CloseButton" class="btn-accent modal-actions__close" />
+            <ui:Button text="ゲームをやめる" name="ExitButton" class="btn-secondary modal-actions__exit" />
+            <ui:Button text="閉じる" name="CloseButton" class="btn-accent modal-actions__close" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="QuitConfirmationCard" class="modal-card quit-confirmation-card">
+        <ui:Label text="本当にやめますか？" class="modal-title" />
+        <ui:VisualElement class="divider" />
+        <ui:VisualElement class="modal-actions">
+            <ui:Button text="やめる" name="ConfirmQuitButton" class="btn-secondary modal-actions__exit" />
+            <ui:Button text="戻る" name="CancelQuitButton" class="btn-accent modal-actions__close" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

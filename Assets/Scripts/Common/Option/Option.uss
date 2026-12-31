@@ -1,4 +1,12 @@
 /* ─── Option icon ─── */
+.safe-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
 .option-layer {
     flex-grow: 1;
 }

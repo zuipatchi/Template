@@ -1,13 +1,16 @@
 using System;
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using VContainer.Unity;
 
 namespace Common.Store
 {
-    public abstract class AssetStoreBase : IStartable
+    public abstract class AssetStoreBase : IStartable, IDisposable
     {
+        private readonly List<AsyncOperationHandle> _handles = new();
         private readonly UniTaskCompletionSource _loadedTcs = new();
         public UniTask Loaded => _loadedTcs.Task;
 
@@ -34,9 +37,23 @@ namespace Common.Store
 
         protected abstract UniTask LoadAssetsCore();
 
-        protected static UniTask<T> LoadAsync<T>(string address)
+        protected async UniTask<T> LoadAsync<T>(string address)
         {
-            return Addressables.LoadAssetAsync<T>(address).ToUniTask();
+            AsyncOperationHandle<T> handle = Addressables.LoadAssetAsync<T>(address);
+            _handles.Add(handle);
+            return await handle.ToUniTask();
+        }
+
+        public void Dispose()
+        {
+            foreach (AsyncOperationHandle handle in _handles)
+            {
+                if (handle.IsValid())
+                {
+                    Addressables.Release(handle);
+                }
+            }
+            _handles.Clear();
         }
     }
 }

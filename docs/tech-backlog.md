@@ -12,15 +12,6 @@ Claude Code と Codex のチェック系スキルが**見送った項目**と、
 
 方針が決まれば直せるもの。
 
-### B-11 遷移が異常終了すると暗幕が残り、操作できなくなる
-- 場所: [SceneTransitioner.cs](../Assets/Scripts/Common/SceneManagement/SceneTransitioner.cs) `Transit`
-- 内容: 次の 2 つの場合に、クリックを遮る暗幕が出たまま `RevealAsync` が呼ばれず、ゲームが進められなくなる
-  - **キャンセル以外の例外**: 暗幕を出した後に `BuildLifetimeScopes`（DI の登録漏れ）や `LoadSceneAsync`（Build Profiles に無いシーン）が例外を投げると、`OperationCanceledException` しか catch していないため暗幕が残る。Title / Home のボタンも無効のまま戻らない
-  - **遷移中に元のシーンへの遷移が来た場合**: 実行中の遷移をキャンセルしてから「同じシーンなら何もしない」判定をするため、暗幕を出した後に元のシーンへの `Transit` が来ると、どちらの遷移も暗幕を戻さない。今は暗幕がクリックを遮るので UI からは起きず、コードから呼んだときだけ起きる
-- 選択肢: (a) `catch (Exception e)` で `Debug.LogException` してから `RevealAsync` で暗幕を戻す（オプションの「タイトルに戻る」で復帰できる）、(b) 暗幕を残したままエラー画面を出す、(c) 今のまま（開発中にログで気付ければよい）。2 つ目は、同じシーンの判定を実行中の遷移のキャンセルより前に移す
-- 推奨: **(a) と、同じシーンの判定の前倒しの両方を行う**。同じクラスの `WaitReadySafelyAsync` が「例外で暗幕を残さない」方針を取っており、それに揃えられる。暗幕を戻せば、Common のオプションから「タイトルに戻る」で復帰できる。エラー時の復帰方法は仕様の判断になるため、今回は見送った
-- 出典: /code-check（2026-10-10）
-
 ---
 
 ## 未確認
@@ -38,13 +29,6 @@ Unity Editor での確認が済んでいないもの。確認できたら削除�
 ## 改善候補
 
 急がないもの。手が空いたときや関連する箇所を触るときに対応する。
-
-### I-08 Addressables のハンドルを解放していない
-- 場所: [AssetStoreBase.cs](../Assets/Scripts/Common/Store/AssetStoreBase.cs) `LoadAsync<T>`
-- 内容: `LoadAsync<T>` はロード結果だけを返してハンドルを捨てているため、`Addressables.Release` を呼べない。SoundStore / ModalStore は Common に常駐し 1 回しかロードしないので通常のプレイでは実害はほぼ無いが、CommonLifetimeScope を作り直す状況（PlayMode テストなど）では参照カウントが積み上がる
-- 直すなら: `AssetStoreBase` でハンドルを保持し、`IDisposable` を実装して `Dispose` で `Addressables.Release` する
-- 推奨: **今は保留し、シーンごとにアセットを読み込んで捨てる Store を作るときに対応する**。今の Store はアプリ終了まで使い続けるアセットしか持たないため、解放する場面が無い
-- 出典: I-04 の保留分（2026-10-10）
 
 ### I-09 BGM をすべてメモリに常駐させている
 - 場所: [SoundStore.cs](../Assets/Scripts/Common/Store/SoundStore.cs)、BGM の AudioClip のインポート設定

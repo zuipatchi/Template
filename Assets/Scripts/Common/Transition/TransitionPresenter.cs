@@ -1,3 +1,4 @@
+using System;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using UnityEngine;
@@ -29,18 +30,23 @@ namespace Common.Transition
             _currentTween = null;
         }
 
-        public async UniTask CoverAsync()
+        public async UniTask CoverAsync(float? duration = null, bool unscaled = false)
         {
-            await AnimateAsync(from: 0f, to: 1f, Ease.InQuad, hideOnComplete: false);
+            await AnimateAsync(from: 0f, to: 1f, Ease.InQuad, hideOnComplete: false, duration, unscaled);
         }
 
-        public async UniTask RevealAsync()
+        public async UniTask RevealAsync(float? duration = null, bool unscaled = false)
         {
-            await AnimateAsync(from: 1f, to: 0f, Ease.OutQuad, hideOnComplete: true);
+            await AnimateAsync(from: 1f, to: 0f, Ease.OutQuad, hideOnComplete: true, duration, unscaled);
         }
 
-        private async UniTask AnimateAsync(float from, float to, Ease ease, bool hideOnComplete)
+        private async UniTask AnimateAsync(float from, float to, Ease ease, bool hideOnComplete, float? duration, bool unscaled)
         {
+            float seconds = duration ?? _duration;
+            if (!float.IsFinite(seconds) || seconds < 0f)
+            {
+                throw new ArgumentOutOfRangeException(nameof(duration));
+            }
             float opacity = from;
             _overlay.style.opacity = opacity;
             _overlay.style.display = DisplayStyle.Flex;
@@ -58,8 +64,9 @@ namespace Common.Transition
                     _overlay.style.opacity = v;
                 },
                 to,
-                _duration
+                seconds
             )
+            .SetUpdate(unscaled)
             .SetEase(ease)
             .OnComplete(() =>
             {

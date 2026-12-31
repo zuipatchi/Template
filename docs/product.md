@@ -14,6 +14,9 @@
 - BGM / SE 再生（タイトルから流れ続ける共通 BGM・UI 操作の効果音・音量調整と永続化）→ [architecture.md](architecture.md)「サウンド設計」
 - Common シーンを常駐させたアディティブシーン管理・フェード画面遷移演出 → [architecture.md](architecture.md)「シーン構成」
 - オプションモーダル（音量設定など）→ [architecture.md](architecture.md)「オプションモーダル」
+- オプション開閉状態の通知、退出確認（「本当にやめますか？」「やめる」「戻る」）、Safe AreaとUIヒットテスト
+- 遷移中状態の取得、同一シーン再読み込み、暗幕中処理、時間指定・unscaledフェード
+- AddressablesハンドルのStore寿命管理と、シーン固有アセットStore
 - Title 画面（PRESS START の点滅演出・画面のどこをクリックしてもスタート）→ [design-system.md](design-system.md)「タイトル画面のプロンプト」
 - Home 画面（ゲーム開始への導線・クレジット表示）→ [architecture.md](architecture.md)「画面遷移」
 

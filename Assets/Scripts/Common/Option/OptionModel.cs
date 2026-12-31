@@ -11,6 +11,14 @@ namespace Common.Option
         private const string SEVolumeKey = "seVolume";
         private const float DefaultVolume = 0.5f;
 
+        private readonly ReactiveProperty<bool> _modalOpen = new(false);
+        public ReadOnlyReactiveProperty<bool> ModalOpen => _modalOpen;
+
+        public void SetModalOpen(bool open)
+        {
+            _modalOpen.Value = open;
+        }
+
         private readonly ReactiveProperty<float> _bgmVolume = new();
         public ReadOnlyReactiveProperty<float> BGMVolume => _bgmVolume;
 

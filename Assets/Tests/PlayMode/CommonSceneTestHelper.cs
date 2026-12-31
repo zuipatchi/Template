@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using Common.Injector;
+using Common.Option;
+using Common.SceneManagement;
 using Common.SoundManagement;
 using Common.Store;
 using NUnit.Framework;
@@ -60,6 +62,36 @@ namespace Tests.PlayMode
             using ClickEvent clickEvent = ClickEvent.GetPooled();
             clickEvent.target = icon;
             icon.SendEvent(clickEvent);
+        }
+
+        public static OptionModel ResolveOptionModel()
+        {
+            CommonLifetimeScope scope = Object.FindAnyObjectByType<CommonLifetimeScope>();
+            Assert.IsNotNull(scope, "CommonLifetimeScope が見つかりません");
+            return scope.Container.Resolve<OptionModel>();
+        }
+
+        public static void ClickButton(string name)
+        {
+            Button button = FindInCommon<Button>(name);
+            Assert.IsNotNull(button, $"{name} が見つかりません");
+            using NavigationSubmitEvent submitEvent = NavigationSubmitEvent.GetPooled();
+            submitEvent.target = button;
+            button.SendEvent(submitEvent);
+        }
+
+        public static IEnumerator WaitForTransition()
+        {
+            float deadline = Time.realtimeSinceStartup + TimeoutSeconds;
+            SceneTransitioner transitioner = Object.FindAnyObjectByType<SceneTransitioner>();
+            while (transitioner != null && transitioner.IsTransitioning)
+            {
+                if (Time.realtimeSinceStartup > deadline)
+                {
+                    Assert.Fail("シーン遷移が完了しませんでした");
+                }
+                yield return null;
+            }
         }
 
         // SoundPlayer の loop == true の AudioSource が BGM

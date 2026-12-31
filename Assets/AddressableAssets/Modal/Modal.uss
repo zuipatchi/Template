@@ -20,6 +20,10 @@
     min-width: 360px;
 }
 
+.quit-confirmation-card {
+    display: none;
+}
+
 .modal-title {
     color: rgb(240, 240, 255);
     font-size: 20px;

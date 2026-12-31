@@ -8,10 +8,18 @@ namespace Tests.EditMode
     public class OptionModelTests
     {
         private OptionModel _model;
+        private bool _hadBgm;
+        private bool _hadSe;
+        private float _bgm;
+        private float _se;
 
         [SetUp]
         public void SetUp()
         {
+            _hadBgm = PlayerPrefs.HasKey("bgmVolume");
+            _hadSe = PlayerPrefs.HasKey("seVolume");
+            _bgm = PlayerPrefs.GetFloat("bgmVolume");
+            _se = PlayerPrefs.GetFloat("seVolume");
             PlayerPrefs.DeleteKey("bgmVolume");
             PlayerPrefs.DeleteKey("seVolume");
             _model = new OptionModel();
@@ -20,8 +28,32 @@ namespace Tests.EditMode
         [TearDown]
         public void TearDown()
         {
-            PlayerPrefs.DeleteKey("bgmVolume");
-            PlayerPrefs.DeleteKey("seVolume");
+            RestoreVolume("bgmVolume", _hadBgm, _bgm);
+            RestoreVolume("seVolume", _hadSe, _se);
+            PlayerPrefs.Save();
+        }
+
+        private static void RestoreVolume(string key, bool existed, float value)
+        {
+            if (existed)
+            {
+                PlayerPrefs.SetFloat(key, value);
+            }
+            else
+            {
+                PlayerPrefs.DeleteKey(key);
+            }
+        }
+
+        [Test]
+        public void オプションの開閉状態を通知する()
+        {
+            bool received = false;
+            using System.IDisposable _ = _model.ModalOpen.Subscribe(value => received = value);
+            _model.SetModalOpen(true);
+            Assert.IsTrue(received);
+            _model.SetModalOpen(false);
+            Assert.IsFalse(received);
         }
 
         [Test]

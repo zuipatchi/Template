@@ -16,6 +16,8 @@ namespace Common.Option
 
         private readonly SceneTransitioner _sceneTransitioner;
 
+        public bool IsTransitioning => _sceneTransitioner.IsTransitioning;
+
         public OptionExitRouter(SceneTransitioner sceneTransitioner)
         {
             _sceneTransitioner = sceneTransitioner;

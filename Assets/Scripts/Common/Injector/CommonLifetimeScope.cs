@@ -3,6 +3,7 @@ using Common.SceneManagement;
 using Common.SoundManagement;
 using Common.Store;
 using Common.Transition;
+using Common.UI;
 using VContainer;
 using VContainer.Unity;
 
@@ -22,6 +23,12 @@ namespace Common.Injector
             builder.Register<UiSoundPlayer>(Lifetime.Singleton).AsSelf();
             builder.RegisterComponentInHierarchy<TransitionPresenter>().AsSelf();
             builder.RegisterComponentInHierarchy<SceneTransitioner>().AsSelf();
+            builder.Register(resolver =>
+            {
+                OptionPresenter presenter = resolver.Resolve<OptionPresenter>();
+                UiHitTester tester = presenter.GetComponent<UiHitTester>();
+                return tester != null ? tester : presenter.gameObject.AddComponent<UiHitTester>();
+            }, Lifetime.Singleton);
         }
     }
 }

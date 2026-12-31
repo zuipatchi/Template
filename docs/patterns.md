@@ -312,6 +312,14 @@ PlayMode テストはシーン名で読む（`SceneManager.LoadSceneAsync("<Name
 
 ## 共通ルール
 
+### オプション状態・Safe Area・UI入力
+
+`OptionModel.ModalOpen` を購読すると、Commonのオプションが開いている間だけ時間・演出・入力を制御できる。状態通知そのものは `Time.timeScale` を変更しない。必要なシーンのPresenterで購読し、終了時に購読を破棄する。
+
+Safe Areaへ収める要素には `safe-area` クラスを付ける。Commonの `SafeAreaLayout` が各UIDocument上の要素へ実画面の安全領域を反映する。画面座標からUI Toolkit上のヒットを調べる場合は、Commonの `UiHitTester.IsOverUi` を使う。
+
+`SceneTransitioner.RunCoveredAsync` は暗転後に同期処理を実行し、指定の待機後に明転する。`coverSeconds` / `revealSeconds` と `unscaled` で演出時間を指定できる。通常のシーン遷移には `Transit(next, reload: true)` を使うと同じシーンを再読み込みする。
+
 命名・型・アーキテクチャの規約は [CLAUDE.md](../CLAUDE.md) の「コーディング規約」「アーキテクチャ」節を正とする。ここでは UI 実装で忘れやすいものだけ挙げる:
 
 - USS では `gap` 禁止 → 子要素の `margin` で代替
