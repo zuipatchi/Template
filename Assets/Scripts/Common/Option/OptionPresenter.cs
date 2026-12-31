@@ -25,6 +25,8 @@ namespace Common.Option
         private bool _exitPending;
         private readonly CompositeDisposable _disposables = new();
 
+        private bool CanUseSettings => _optionModel.ModalOpen.CurrentValue && !_confirmingQuit && !_exitPending;
+
         [Inject]
         public void Construct(ModalStore modalStore, OptionModel optionModel, UiSoundPlayer uiSoundPlayer, OptionExitRouter exitRouter)
         {
@@ -148,7 +150,7 @@ namespace Common.Option
 
         private void OnClickClose()
         {
-            if (!_optionModel.ModalOpen.CurrentValue || _confirmingQuit || _exitPending)
+            if (!CanUseSettings)
             {
                 return;
             }
@@ -159,7 +161,7 @@ namespace Common.Option
 
         private void OnClickExit()
         {
-            if (!_optionModel.ModalOpen.CurrentValue || _confirmingQuit || _exitPending || _exitRouter.IsTransitioning || !_exitRouter.IsExitAvailable)
+            if (!CanUseSettings || _exitRouter.IsTransitioning || !_exitRouter.IsExitAvailable)
             {
                 return;
             }

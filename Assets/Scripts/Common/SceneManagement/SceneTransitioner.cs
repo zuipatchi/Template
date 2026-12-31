@@ -114,47 +114,14 @@ namespace Common.SceneManagement
                         await SceneManager.UnloadSceneAsync(activeScene).WithCancellation(ct);
                     }
 
-                    // nextScene が未ロードならロード
-                    Scene nextScene = SceneManager.GetSceneByBuildIndex((int)next);
-                    if (!nextScene.IsValid() || !nextScene.isLoaded)
-                    {
-                        await SceneManager.LoadSceneAsync((int)next, LoadSceneMode.Additive)
-                            .WithCancellation(ct);
-
-                        nextScene = SceneManager.GetSceneByBuildIndex((int)next);
-                    }
-
+                    Scene nextScene = await LoadSceneAsync(next, ct);
                     nextScene.BuildLifetimeScopes();
 
                     // nextScene をメイン(Active)にする
                     SceneManager.SetActiveScene(nextScene);
 
-                    // Common とターゲット以外を全てアンロード（遷移の連打などで複数シーンが残り得るため）
-                    List<Scene> toUnload = new();
-                    for (int i = 0; i < SceneManager.sceneCount; i++)
-                    {
-                        Scene s = SceneManager.GetSceneAt(i);
-                        if (s.buildIndex != (int)Scenes.Common && s.buildIndex != nextScene.buildIndex && s.isLoaded)
-                        {
-                            toUnload.Add(s);
-                        }
-                    }
-                    foreach (Scene s in toUnload)
-                    {
-                        await SceneManager.UnloadSceneAsync(s).WithCancellation(ct);
-                    }
-
-                    // 新シーンが非同期初期化を持つ場合は完了を待ってからフェードインする。
-                    // ISceneReady を実装したコンポーネントを全て待機（無ければ素通り）。
-                    List<UniTask> readyTasks = new();
-                    foreach (ISceneReady sceneReady in nextScene.GetComponentsInScene<ISceneReady>())
-                    {
-                        readyTasks.Add(WaitReadySafelyAsync(sceneReady, ct));
-                    }
-                    if (readyTasks.Count > 0)
-                    {
-                        await UniTask.WhenAll(readyTasks);
-                    }
+                    await UnloadOtherScenesAsync(nextScene, ct);
+                    await WaitForSceneReadyAsync(nextScene, ct);
 
                     await _transitionPresenter.RevealAsync();
                 }
@@ -176,6 +143,48 @@ namespace Common.SceneManagement
             finally
             {
                 _gate.Release();
+            }
+        }
+
+        private static async UniTask<Scene> LoadSceneAsync(Scenes next, CancellationToken ct)
+        {
+            Scene scene = SceneManager.GetSceneByBuildIndex((int)next);
+            if (!scene.IsValid() || !scene.isLoaded)
+            {
+                await SceneManager.LoadSceneAsync((int)next, LoadSceneMode.Additive).WithCancellation(ct);
+                scene = SceneManager.GetSceneByBuildIndex((int)next);
+            }
+            return scene;
+        }
+
+        private static async UniTask UnloadOtherScenesAsync(Scene nextScene, CancellationToken ct)
+        {
+            // 遷移の連打などで残ったシーンも対象にする。列挙中にはアンロードしない。
+            List<Scene> toUnload = new();
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene scene = SceneManager.GetSceneAt(i);
+                if (scene.buildIndex != (int)Scenes.Common && scene.buildIndex != nextScene.buildIndex && scene.isLoaded)
+                {
+                    toUnload.Add(scene);
+                }
+            }
+            foreach (Scene scene in toUnload)
+            {
+                await SceneManager.UnloadSceneAsync(scene).WithCancellation(ct);
+            }
+        }
+
+        private static async UniTask WaitForSceneReadyAsync(Scene scene, CancellationToken ct)
+        {
+            List<UniTask> readyTasks = new();
+            foreach (ISceneReady sceneReady in scene.GetComponentsInScene<ISceneReady>())
+            {
+                readyTasks.Add(WaitReadySafelyAsync(sceneReady, ct));
+            }
+            if (readyTasks.Count > 0)
+            {
+                await UniTask.WhenAll(readyTasks);
             }
         }
 

@@ -56,7 +56,8 @@ namespace Common.Transition
 
             _currentTween?.Kill();
             UniTaskCompletionSource tcs = new();
-            _currentTween = DOTween.To(
+            Tweener tween = null;
+            tween = DOTween.To(
                 () => opacity,
                 v =>
                 {
@@ -70,6 +71,11 @@ namespace Common.Transition
             .SetEase(ease)
             .OnComplete(() =>
             {
+                // 完了通知の継続から次の演出や破棄が同期的に始まることがある。
+                if (_currentTween == tween)
+                {
+                    _currentTween = null;
+                }
                 if (hideOnComplete)
                 {
                     _overlay.style.display = DisplayStyle.None;
@@ -77,7 +83,15 @@ namespace Common.Transition
                 }
                 tcs.TrySetResult();
             })
-            .OnKill(() => tcs.TrySetResult());
+            .OnKill(() =>
+            {
+                if (_currentTween == tween)
+                {
+                    _currentTween = null;
+                }
+                tcs.TrySetResult();
+            });
+            _currentTween = tween;
 
             await tcs.Task;
         }
