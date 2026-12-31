@@ -3,9 +3,9 @@ name: "source-command-new-project"
 description: "テンプレートから新規プロジェクトをセットアップする"
 ---
 
-# source-command-new-project
+# new-projectスキル
 
-Use this skill when the user asks to run the migrated source command `new-project`.
+Use this skill when the user asks to initialize a new project from this template.
 
 ## Command Template
 

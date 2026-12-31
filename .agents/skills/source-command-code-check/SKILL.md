@@ -3,17 +3,17 @@ name: "source-command-code-check"
 description: "Assets/Scripts/ 全体を定期点検し、バグ・規約違反・設計の逸脱・パフォーマンス・重複コード・ファイル分割の問題を検出して、自己判断で修正してコミットまで完結する。「コードチェック」「おかしなところがないか見て」「コードレビューして」「不具合がないか確認して」「重複チェック」「同じことやってる箇所を探して」「ファイル分割が必要か見て」といった依頼でトリガーする。"
 ---
 
-# source-command-code-check
+# code-checkスキル
 
-Use this skill when the user asks to run the migrated source command `code-check`.
+Use this skill when the user asks for a project-wide code audit.
 
 ## Command Template
 
 # code-check
 
-`Assets/Scripts/` 配下のコード全体を読み、問題を検出して直す定期点検スキル。変更差分だけを見るのは `/feature`・`/ship` の検証ループの役割で、このスキルは**既存コードも含めて横断的に**見る。
+`Assets/Scripts/` 配下のコード全体を読み、問題を検出して直す定期点検スキル。変更差分だけを見るのは `feature`スキル・`ship`スキル の検証ループの役割で、このスキルは**既存コードも含めて横断的に**見る。
 
-**共通方針は [共通方針](../../../.claude/shared/check-policy.md) に従う**（途中で確認を求めない・調査エージェントの使い方・直す／見送るの共通基準・修正時の注意・コミットと報告）。このファイルにはこのスキル固有の内容だけを書く。
+**共通方針は [shared/check-policy.md](../shared/check-policy.md) に従う**（途中で確認を求めない・調査エージェントの使い方・直す／見送るの共通基準・修正時の注意・コミットと報告）。このファイルにはこのスキル固有の内容だけを書く。
 
 ## フロー
 
@@ -111,7 +111,7 @@ docs/architecture.md・docs/patterns.md に意図が書かれている設計は�
 | C 設計 | 局所的に直るもの | クラスの分割・DI の再設計・責務の移動といった大きなリファクタ |
 | D パフォーマンス | キャッシュ化など、挙動が変わらない明確な改善 | 計測なしに効果を判断できないもの |
 | E 重複 | 「完全一致」「ほぼ同じ」で、同一クラス内または同一アセンブリ内の private / internal / protected なヘルパーに寄せられるもの | 「パターンが同じ」だけのもの（無理に抽象化しない）。アセンブリをまたぐもの。新しい公開クラスが必要なもの。差分が意図的に見えるもの |
-| F 分割 | 影響範囲を Grep で確定でき、DI 登録の変更が LifetimeScope 内で完結するもの | MonoBehaviour の分割でシーン・Prefab の付け替えが必要なもの。asmdef をまたぐ移動。行数は多いが責務が 1 つで、切ると読みにくくなるもの |
+| F 分割 | 影響範囲を `rg` で確定でき、DI 登録の変更が LifetimeScope 内で完結するもの | MonoBehaviour の分割でシーン・Prefab の付け替えが必要なもの。asmdef をまたぐ移動。行数は多いが責務が 1 つで、切ると読みにくくなるもの |
 
 ---
 

@@ -100,6 +100,10 @@ dotnet format Common.csproj --no-restore --include <file>
 | 日本語フォント（アセット） | [Assets/Font/](Assets/Font/) |
 | 既定フォント設定（全 UI へ NotoSansJP Bold を適用） | [Assets/UI Toolkit/UnityThemes/UnityDefaultRuntimeTheme.tss](Assets/UI%20Toolkit/UnityThemes/UnityDefaultRuntimeTheme.tss) |
 
+## Unity Editor の作業終了時
+
+動作確認やテストで Editor を操作した場合は、Play モードを停止し、Title シーンを開いて Editor を残す。接続できず実行できなかった場合は、その旨を報告する。
+
 ## ドキュメント
 
 - [docs/architecture.md](docs/architecture.md): アーキテクチャドキュメント
@@ -107,8 +111,9 @@ dotnet format Common.csproj --no-restore --include <file>
 - [docs/patterns.md](docs/patterns.md): よく触る実装パターン集（Presenter追加・DI登録・destroyCancellationToken・DOTween×UI Toolkit・ISceneReady・シーン追加手順）
 - [docs/effects.md](docs/effects.md): パーティクル・VFX 実装ノウハウ（UI Toolkit との共存・加算ブレンド・worldBound 変換・再生時間調整）
 - [docs/product.md](docs/product.md): プロダクトドキュメント（実装済み機能の一覧）
-- [docs/game-backlog.md](docs/game-backlog.md): 作りたいゲームの仕様・アイデア（ユーザーが書く。`$source-command-feature` がここから項目を拾う）
+- [docs/game-backlog.md](docs/game-backlog.md): 作りたいゲームの仕様・アイデア（ユーザーがシーン見出しごとに箇条書きする。`$source-command-feature` が全項目、または指定シーン・キーワードの項目を順に扱う）
 - [docs/tech-backlog.md](docs/tech-backlog.md): 技術バックログ（チェック系スキルが見送った項目・Unity での確認待ち。作業の最初に読み、見送った項目を追記する）
+- [.agents/skills/shared/check-policy.md](.agents/skills/shared/check-policy.md): Codex のチェック系スキルが使う共通方針
 
 ## Asset Store アセット
 

@@ -13,10 +13,11 @@ Claude Code と Codex のどちらでも同じ開発手順を使えます。プ�
 | コードを点検 | `/code-check` | `$source-command-code-check` |
 | ドキュメントを点検 | `/docs-check` | `$source-command-docs-check` |
 | コピーしたテンプレートを初期化 | `/new-project` | `$source-command-new-project` |
+| プロジェクト名を変更 | `/rename-project` | `$source-command-rename-project` |
 
 0. 作りたいもののアイデアは [docs/game-backlog.md](docs/game-backlog.md) に箇条書きで溜めておく
-1. 使用中のツールで feature を実行する。既定ではいちばん上の項目を作り、`G-03` のような ID を添えると項目を指定できる。提示された「何を作るか・完了条件」を承認する
-2. エージェントが実装 → 検証ループ（規約チェック・セルフレビュー・テストコード実行・Unity MCP での動作確認）→ ドキュメント更新 → コミットまで進める
+1. 使用中のツールで feature を実行する。全項目を上から順に扱う。シーン名を添えるとそのシーン、キーワードを添えると一致する項目を指定できる。提示された「何を作るか・完了条件」をまとめて承認する
+2. エージェントが順に実装 → まとめて検証（規約チェック・セルフレビュー・テストコード）→ ドキュメント更新 → コミットまで進める
 3. 報告のチェックリストに沿って Unity Editor で確認する（Editor は開いたままになっている）
 4. 気になる点があれば「〇〇が変」と伝えるだけで、2 の流れをもう一度回す
 
@@ -27,7 +28,7 @@ feature を使わずに手で変更した場合は、ship で同じ検証・ド�
 - code-check はコード全体のバグ・規約・設計・パフォーマンス・重複・ファイル分割を点検する
 - docs-check はドキュメント内部の品質と、コードとの食い違いを点検する
 
-チェック系スキルの共通方針（途中で確認を求めない・直す／見送るの基準）は [.claude/shared/check-policy.md](.claude/shared/check-policy.md) にまとめてある。見送った項目と Unity での確認待ちは [docs/tech-backlog.md](docs/tech-backlog.md) に溜まるので、時間があるときに目を通して「決定: 〜」と書き足せば、次の作業で対応される。
+チェック系スキルの共通方針（途中で確認を求めない・直す／見送るの基準）は Claude Code の [.claude/shared/check-policy.md](.claude/shared/check-policy.md) と Codex の [.agents/skills/shared/check-policy.md](.agents/skills/shared/check-policy.md) にまとめてある。見送った項目と Unity での確認待ちは [docs/tech-backlog.md](docs/tech-backlog.md) に溜まるので、時間があるときに目を通して「決定: 〜」と書き足せば、次の作業で対応される。
 
 Unity MCP での動作確認には `com.unity.pipeline` パッケージ（[Packages/manifest.json](Packages/manifest.json)）と Unity CLI（`unity` コマンド）が必要。
 
